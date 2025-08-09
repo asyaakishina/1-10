@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🔢 Numbers 1–10</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Comic Sans MS', 'Comic Sans', cursive, sans-serif !important;
+    }
+    body {
+      background: linear-gradient(135deg, #f093fb, #f5576c);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .container {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+      width: 100%;
+      max-width: 700px;
+      padding: 30px;
+      text-align: center;
+      color: #333;
+    }
+    h1 {
+      color: #ff4081;
+      font-size: 36px;
+      margin-bottom: 10px;
+    }
+    .subtitle {
+      color: #666;
+      font-size: 18px;
+      margin-bottom: 30px;
+    }
+    #stage {
+      font-size: 18px;
+      color: #4caf50;
+      margin-bottom: 20px;
+      font-weight: bold;
+    }
+    #number-box {
+      width: 150px;
+      height: 150px;
+      margin: 30px auto;
+      background: #ffecb3;
+      border: 4px solid #ffc107;
+      border-radius: 20px;
+      font-size: 60px;
+      font-weight: bold;
+      color: #d84315;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+    }
+    #options-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 20px 0;
+    }
+    .option-btn {
+      padding: 14px;
+      font-size: 18px;
+      border: 2px solid #ddd;
+      border-radius: 12px;
+      cursor: pointer;
+      background: #f8f9fa;
+      color: #333;
+    }
+    .option-btn:hover {
+      background: #e8f4fd;
+      border-color: #9ec5ff;
+    }
+    .correct {
+      background: #d4edda;
+      border-color: #c3e6cb;
+      color: #155724;
+    }
+    .incorrect {
+      background: #f8d7da;
+      border-color: #f5c6cb;
+      color: #721c24;
+    }
+    #result {
+      font-size: 20px;
+      margin: 20px 0;
+      min-height: 50px;
+      font-weight: bold;
+    }
+    button.main-btn {
+      padding: 12px 24px;
+      font-size: 18px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      margin: 10px;
+    }
+    button.start-btn {
+      background: #ff4081;
+      color: white;
+    }
+    button.next-btn {
+      background: #4caf50;
+      color: white;
+    }
+    button.continue-btn {
+      background: #007bff;
+      color: white;
+    }
+    button.restart-btn {
+      background: #673ab7;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔢 Numbers 1–10</h1>
+    <p class="subtitle">Learn numbers in English!</p>
+
+    <div id="stage">Stage 1: Cardinal Numbers</div>
+
+    <div id="number-box">1</div>
+
+    <div id="options-container"></div>
+
+    <div id="result"></div>
+
+    <button id="start-btn" class="main-btn start-btn">Start</button>
+  </div>
+
+  <script>
+    const cardinal = [
+      { n: 1, w: "one" }, { n: 2, w: "two" }, { n: 3, w: "three" }, { n: 4, w: "four" }, { n: 5, w: "five" },
+      { n: 6, w: "six" }, { n: 7, w: "seven" }, { n: 8, w: "eight" }, { n: 9, w: "nine" }, { n: 10, w: "ten" }
+    ];
+    const ordinal = [
+      { n: 1, w: "first" }, { n: 2, w: "second" }, { n: 3, w: "third" }, { n: 4, w: "fourth" }, { n: 5, w: "fifth" },
+      { n: 6, w: "sixth" }, { n: 7, w: "seventh" }, { n: 8, w: "eighth" }, { n: 9, w: "ninth" }, { n: 10, w: "tenth" }
+    ];
+
+    let stage = 1, index = 0;
+
+    const box = document.getElementById("number-box");
+    const options = document.getElementById("options-container");
+    const result = document.getElementById("result");
+    const stageEl = document.getElementById("stage");
+    const startBtn = document.getElementById("start-btn");
+
+    function show() {
+      const list = stage === 1 ? cardinal : ordinal;
+      const item = list[index];
+      box.textContent = item.n;
+
+      const wrong = list.filter(i => i.w !== item.w).sort(() => Math.random()-0.5).slice(0,3);
+      const opts = [item.w, ...wrong.map(i => i.w)].sort(() => Math.random()-0.5);
+
+      options.innerHTML = "";
+      opts.forEach(word => {
+        const btn = document.createElement("button");
+        btn.textContent = word;
+        btn.classList.add("option-btn");
+        btn.addEventListener("click", () => check(word));
+        options.appendChild(btn);
+      });
+      result.innerHTML = "";
+    }
+
+    function check(selected) {
+      const list = stage === 1 ? cardinal : ordinal;
+      const correct = list[index].w;
+      document.querySelectorAll(".option-btn").forEach(btn => {
+        btn.disabled = true;
+        if (btn.textContent === correct) btn.classList.add("correct");
+        else if (btn.textContent === selected) btn.classList.add("incorrect");
+      });
+
+      result.innerHTML = selected === correct ?
+        "<span style='color: green;'>✅ Correct!</span>" :
+        `<span style='color: red;'>❌ No, it's <strong>${correct}</strong>.</span>`;
+
+      const next = document.createElement("button");
+      next.textContent = "Next ➡️";
+      next.classList.add("main-btn", "next-btn");
+      next.addEventListener("click", () => {
+        index++;
+        if (index >= 10) {
+          if (stage === 1) {
+            stage = 2; index = 0;
+            stageEl.textContent = "Stage 2: Ordinal Numbers";
+            result.innerHTML = "<p style='color: #007bff'>🎉 Now learn: first, second, third...</p>";
+            const cont = document.createElement("button");
+            cont.textContent = "Continue";
+            cont.classList.add("main-btn", "continue-btn");
+            cont.addEventListener("click", () => { result.innerHTML = ""; show(); });
+            options.innerHTML = ""; options.appendChild(cont);
+          } else {
+            finish();
+          }
+        } else {
+          show();
+        }
+      });
+      options.appendChild(next);
+    }
+
+    function finish() {
+      box.textContent = "🎉";
+      stageEl.textContent = "You Did It!";
+      options.innerHTML = "";
+      result.innerHTML = `
+        <p style="font-size:22px"><strong>Well done!</strong></p>
+        <p>You learned: one to ten, first to tenth!</p>
+      `;
+      const restart = document.createElement("button");
+      restart.textContent = "Again 🔄";
+      restart.classList.add("main-btn", "restart-btn");
+      restart.addEventListener("click", restartGame);
+      result.appendChild(restart);
+    }
+
+    function restartGame() {
+      stage = 1; index = 0;
+      stageEl.textContent = "Stage 1: Cardinal Numbers";
+      box.textContent = "1";
+      result.innerHTML = ""; options.innerHTML = "";
+      show();
+    }
+
+    startBtn.addEventListener("click", () => { startBtn.style.display = "none"; show(); });
+  </script>
+</body>
+</html>
